@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S-One SView - CCTV Remote Control</title>
+    <link rel="icon" type="image/png" href="s-one_logo.png">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <!-- <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+        button {
+            font-size: 20px;
+            padding: 10px 20px;
+            margin: 10px;
+        }
+
+        #video-container {
+            display: flex;
+            justify-content: center;
+        }
+
+        img {
+            width: max-content;
+            height: 90vh;
+            border: 1px solid #333;
+            
+        }
+    </style> -->
+</head>
+<body onload="readServerConfig()">
+    <br>
+    <div class="datatable-container">
+        <h2>S-One SView</h2>
+        <select id="cctv-ip" class="custom-dropdown" onchange="changeIp()" title="เลือก CCTV">
+            <option value="0">กล้องวงจรปิด 1</option>
+            <option value="1">กล้องวงจรปิด 2</option>
+            <option value="2">กล้องวงจรปิด 3</option>
+            <option value="3">กล้องวงจรปิด 4</option>
+            <option value="4">กล้องวงจรปิด 5</option>
+            <option value="5">กล้องวงจรปิด 6</option>
+            <option value="6">กล้องวงจรปิด 7</option>
+            <option value="7">กล้องวงจรปิด 8</option>
+            <option value="8">กล้องวงจรปิด 9</option>
+        </select>
+        <br>
+        <p id="status" class="status-text">กรุณาเลือกช่องที่ต้องการรับชม</p>
+        <div>
+            <input type="button" id="BtnChannel1" class="custom-button" onclick="changeChannel('1')" value="1" />
+            <input type="button" id="BtnChannel2" class="custom-button" onclick="changeChannel('2')" value="2" />
+            <input type="button" id="BtnChannel3" class="custom-button" onclick="changeChannel('3')" value="3" />
+            <input type="button" id="BtnChannel4" class="custom-button" onclick="changeChannel('4')" value="4" />
+        </div>
+        <div>
+            <input type="button" id="BtnChannel5" class="custom-button" onclick="changeChannel('5')" value="5" />
+            <input type="button" id="BtnChannel6" class="custom-button" onclick="changeChannel('6')" value="6" />
+            <input type="button" id="BtnChannel7" class="custom-button" onclick="changeChannel('7')" value="7" />
+            <input type="button" id="BtnChannel8" class="custom-button" onclick="changeChannel('8')" value="8" />
+        </div>
+        <div>
+            <input type="button" id="BtnChannel9" class="custom-button" onclick="changeChannel('9')" value="9" />
+            <input type="button" id="BtnChannel10" class="custom-button" onclick="changeChannel('10')" value="10" />
+            <input type="button" id="BtnChannel11" class="custom-button" onclick="changeChannel('11')" value="11" />
+            <input type="button" id="BtnChannel12" class="custom-button" onclick="changeChannel('12')" value="12" />
+        </div>
+        <div>
+            <input type="button" id="BtnChannel13" class="custom-button" onclick="changeChannel('13')" value="13" />
+            <input type="button" id="BtnChannel14" class="custom-button" onclick="changeChannel('14')" value="14" />
+            <input type="button" id="BtnChannel15" class="custom-button" onclick="changeChannel('15')" value="15" />
+            <input type="button" id="BtnChannel16" class="custom-button" onclick="changeChannel('16')" value="16" />
+        </div>
+        <input type="button" id="BtnChannel_Left" class="custom-button" onclick="changeChannel('left')" value="⏪" />
+        <input type="button" id="BtnChannel_Right" class="custom-button" onclick="changeChannel('right')" value="⏩" />
+    </div>
+
+    <script>
+        const serverConfig = {
+            host: "",
+            port: 0
+        }
+
+        // Read server config
+        const readServerConfig = async() => {
+            await fetch('../src/connection.json')
+                .then(response => response.json())
+                .then(data => {
+                    serverConfig.host = data.host;
+                    serverConfig.port = data.port;
+                    console.log(`http://${serverConfig.host}:${serverConfig.port}`);
+                })
+                .catch(error => {
+                    console.error("Error reading server config:", error);
+                })
+        }
+
+        function changeChannel(direction) {
+            axios.post('http://' + serverConfig.host + ':' + serverConfig.port + '/change_channel',
+                     { direction: direction })
+                .then(response => {
+                    // let ip = response.data.device
+                    let channel = response.data.channel
+
+                    document.getElementById('status').innerText = 
+                        `ช่อง: ${response.data.channel}`;
+                })
+                .catch(error => {
+                    console.error("Error changing channel:", error);
+                });
+        }
+
+        function changeIp() {
+            let ipIndex = document.getElementById('cctv-ip').value;
+
+            console.log(ipIndex);
+            axios.post('http://' + serverConfig.host + ':' + serverConfig.port + '/change_ip', 
+                    { ip_index: parseInt(ipIndex) })
+                .then(response => {
+                    document.getElementById('status').innerText = 
+                        `ช่อง: ${response.data.channel}`;
+                    // `Device: ${response.data.device}, ช่อง: ${response.data.channel}`;
+                    // Force refresh video stream to load new IP
+                    // document.getElementById('video-feed').src = "http://localhost:5000/video_feed?random=" + Math.random();
+                    document.getElementById('BtnChannel1').click();
+                })
+                .catch(error => {
+                    console.error("Error changing IP:", error);
+                });
+        }
+    </script>
+</body>
+</html>
